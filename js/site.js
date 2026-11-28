@@ -10,16 +10,44 @@ const ICON_OPEN = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path 
 /* ---------- Registration link: config.js holds the one URL every Register button uses ---------- */
 if (C.registrationUrl) document.querySelectorAll('[data-reg-link]').forEach(a => { a.href = C.registrationUrl; });
 
-/* ---------- Document covers (home page documents, committee guide + matrix) ---------- */
-const cover = d => `
-  <li data-row><span class="dt">${esc(d.title)}</span>
-    ${d.file ? `<a class="ds" href="${esc(url(d.file))}" target="_blank" rel="noopener">Open PDF ${ICON_OPEN}</a>` : `<span class="ds">Coming soon</span>`}</li>`;
+/* ---------- Documents: list + one viewer on computers; phones just open the PDF ---------- */
+const canEmbed = window.self === window.top && matchMedia('(min-width: 901px) and (pointer: fine)').matches;
 const renderDocs = (list, listEl, embedEl) => {
   if (!listEl) return;
-  listEl.innerHTML = list.map(cover).join('');
-  if (embedEl && window.self === window.top)
-    embedEl.innerHTML = list.filter(d => d.file).map(d =>
-      `<div class="doc-embed"><iframe src="${esc(url(d.file))}" title="${esc(d.title)}" loading="lazy"></iframe></div>`).join('');
+  const viewable = canEmbed && embedEl && list.some(d => d.file);
+  const meta = d => (d.pages ? `${d.pages} pages · ` : '') + 'PDF';
+  listEl.innerHTML = list.map((d, i) => {
+    if (!d.file) return `<li><span class="drow is-soon"><span class="dt">${esc(d.title)}</span><span class="dm">Coming soon</span></span></li>`;
+    const inner = `<span class="dt">${esc(d.title)}</span><span class="dm">${meta(d)}</span>`;
+    return viewable
+      ? `<li><button class="drow" type="button" data-i="${i}" aria-pressed="false" aria-controls="doc-viewer">${inner}</button></li>`
+      : `<li><a class="drow" href="${esc(url(d.file))}" target="_blank" rel="noopener">${inner}<span class="dgo">${ICON_OPEN}</span><span class="sr"> (opens PDF in a new tab)</span></a></li>`;
+  }).join('');
+  const wrap = listEl.closest('.docs'); if (wrap) wrap.classList.toggle('has-viewer', !!viewable);
+  if (!viewable) return;
+  embedEl.innerHTML = `<div class="doc-viewer" id="doc-viewer" aria-live="polite">
+    <div class="dvw-bar"><p class="dvw-head"><span class="dvw-title"></span><span class="dm dvw-meta"></span></p>
+      <p class="dvw-acts"><a class="dlink dvw-dl" download>Download</a><a class="dlink dvw-open" target="_blank" rel="noopener">Open in new tab ${ICON_OPEN}</a></p></div>
+    <iframe loading="lazy"></iframe></div>`;
+  const $ = q => embedEl.querySelector(q), frame = $('iframe'), btns = [...listEl.querySelectorAll('.drow[data-i]')];
+  /* the PDF only downloads once the viewer is near the screen (or a row is chosen) */
+  let near = !('IntersectionObserver' in window), pending = '';
+  const load = src => { if (near) { if (frame.getAttribute('src') !== src) frame.src = src; } else pending = src; };
+  if (!near) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near = true; io.disconnect(); if (pending) frame.src = pending; } }, { rootMargin: '400px 0px' }); io.observe(frame); }
+  const show = (i, chosen) => {
+    const d = list[i], src = url(d.file);
+    if (chosen) near = true;
+    load(src); frame.title = d.title; $('.dvw-title').textContent = d.title; $('.dvw-meta').textContent = meta(d);
+    $('.dvw-dl').href = src; $('.dvw-open').href = src;
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i ? 'true' : 'false'));
+  };
+  btns.forEach(b => b.addEventListener('click', () => show(+b.dataset.i, true)));
+  /* arrow keys move between documents, like a list of tabs */
+  listEl.addEventListener('keydown', e => {
+    const k = btns.indexOf(document.activeElement); if (k < 0 || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault(); const n = btns[(k + (e.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length]; n.focus(); n.click();
+  });
+  show(list.findIndex(d => d.file));
 };
 renderDocs(C.documents || [], document.getElementById('doc-list'), document.getElementById('doc-embeds'));
 

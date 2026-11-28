@@ -8,13 +8,13 @@ window.TISBMUN = {
   /* Registration link. Every Register button on the site uses this. */
   registrationUrl: "https://events.tisb.org/mun/",
 
-  /* Conference documents shown on the home page */
+  /* Conference documents shown on the home page (pages is optional) */
   documents: [
-    { title: "Rules of Procedure", file: null },
-    { title: "Code of Conduct",    file: null },
-    { title: "Delegate Resources", file: null },
-    { title: "Brochure",           file: null },
-    { title: "Schedule",           file: null },
+    { title: "Rules of Procedure", file: "docs/TISBMUN_XXVI_Rules_of_Procedure.pdf", pages: 7 },
+    { title: "Code of Conduct",    file: "docs/TISBMUN_XXVI_Code_of_Conduct.pdf", pages: 6 },
+    { title: "Delegate Resources", file: "docs/TISBMUN_XXVI_Delegate_Resources.pdf", pages: 5 },
+    { title: "Brochure",           file: "docs/TISBMUN_XXVI_Brochure.pdf", pages: 19 },
+    { title: "Schedule",           file: "docs/TISBMUN_XXVI_Schedule.pdf", pages: 3 },
   ],
 
   /* Per committee: agenda text, background guide PDF, country matrix PDF */
