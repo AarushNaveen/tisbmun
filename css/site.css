@@ -481,3 +481,11 @@ main .btn-reg .arw{color:var(--brass)}
   .docs.has-viewer .doc-viewer iframe{height:min(calc(100vh - 120px),860px)}
 }
 @media (prefers-reduced-motion:reduce){.drow{transition:none}.drow:active{transform:none}}
+
+/* contact: Instagram, same weight as the maps link, glyph in brand ink */
+.vblock .social{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding-block:4px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+.vblock .social .ig{width:20px;height:20px;flex:none;color:var(--brass-dk);transition:color 200ms ease}
+.vblock .social span:not(.sr){text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:3px;transition:text-decoration-color 200ms ease}
+@media (hover:hover) and (pointer:fine){.vblock .social:hover .ig{color:var(--ink)}.vblock .social:hover span:not(.sr){text-decoration-color:currentColor}}
+.vblock .social:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+@media (pointer:coarse){.vblock .social{padding-block:10px;margin-block:2px -6px}}
